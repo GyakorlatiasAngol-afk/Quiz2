@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entry 2 Maths Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nunito', sans-serif; background: #f0f4ff; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+.container { width: 100%; max-width: 640px; }
+h1 { text-align: center; font-size: 2rem; font-weight: 800; color: #1a1a2e; margin-bottom: 0.25rem; }
+.subtitle { text-align: center; color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+.progress-wrap { background: #dce4ff; border-radius: 99px; height: 10px; margin-bottom: 0.5rem; }
+.progress-fill { height: 100%; background: #4f46e5; border-radius: 99px; transition: width 0.4s ease; }
+.q-meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: #888; margin-bottom: 1rem; }
+.card { background: #fff; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 20px rgba(79,70,229,0.08); margin-bottom: 1rem; }
+.topic-badge { display: inline-block; background: #ede9fe; color: #4f46e5; font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 99px; margin-bottom: 1rem; }
+
+/* Exam-style text: all same size, each sentence on its own line */
+.exam-text { font-size: 1rem; color: #222; line-height: 1.5; margin-bottom: 0.4rem; }
+.exam-question { font-size: 1rem; font-weight: 700; color: #222; margin-top: 0.6rem; margin-bottom: 1rem; line-height: 1.5; }
+mark { background: #fef08a; color: #222; padding: 0 2px; border-radius: 2px; font-weight: 700; }
+
+.visual-area { display: flex; justify-content: center; margin: 1rem 0; }
+
+/* Answer inputs */
+.answer-section { margin-top: 0.5rem; }
+.input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem; }
+.ans-input {
+  width: 120px; font-size: 1.3rem; font-weight: 700; font-family: 'Nunito', sans-serif;
+  text-align: center; padding: 8px 10px;
+  border: 2px solid #c7d2fe; border-radius: 10px;
+  color: #1a1a2e; background: #f8f9ff; outline: none; transition: border-color 0.2s;
+}
+.ans-input:focus { border-color: #4f46e5; background: #fff; }
+.unit { font-size: 0.95rem; color: #555; font-weight: 600; }
+
+/* Two-box remainder layout */
+.remainder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 0.75rem; }
+.rem-box { display: flex; flex-direction: column; gap: 4px; }
+.rem-label { font-size: 0.85rem; color: #555; font-weight: 600; }
+
+/* Yes/No buttons */
+.yn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 0.75rem; }
+.yn-btn { padding: 12px; font-size: 1rem; font-weight: 700; font-family: 'Nunito', sans-serif; border: 2px solid #c7d2fe; border-radius: 12px; background: #f8f9ff; color: #1a1a2e; cursor: pointer; transition: all 0.15s; }
+.yn-btn:hover { border-color: #4f46e5; background: #ede9fe; }
+.yn-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+.yn-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+
+/* Check / Next buttons */
+.check-btn { width: 100%; padding: 12px; font-size: 1rem; font-weight: 700; font-family: 'Nunito', sans-serif; background: #4f46e5; color: #fff; border: none; border-radius: 12px; cursor: pointer; transition: background 0.15s; }
+.check-btn:hover { background: #3730a3; }
+.check-btn:disabled { background: #a5b4fc; cursor: not-allowed; }
+.feedback { margin-top: 1rem; padding: 1rem; border-radius: 12px; font-size: 0.95rem; line-height: 1.6; }
+.feedback.correct { background: #d1fae5; border: 1.5px solid #10b981; color: #065f46; }
+.feedback.wrong { background: #fee2e2; border: 1.5px solid #ef4444; color: #7f1d1d; }
+.feedback strong { font-weight: 800; }
+.next-btn { width: 100%; padding: 12px; font-size: 1rem; font-weight: 700; font-family: 'Nunito', sans-serif; background: #fff; color: #4f46e5; border: 2px solid #4f46e5; border-radius: 12px; cursor: pointer; margin-top: 0.75rem; }
+.next-btn:hover { background: #ede9fe; }
+
+/* Score screen */
+.score-card { text-align: center; padding: 2rem 1rem 1.5rem; }
+.score-emoji { font-size: 3rem; margin-bottom: 0.4rem; }
+.score-num { font-size: 3rem; font-weight: 800; color: #4f46e5; line-height: 1; }
+.score-lbl { font-size: 1rem; color: #888; margin: 0.4rem 0 1rem; }
+.score-msg { font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 1.25rem; }
+.restart-btn { padding: 12px 40px; font-size: 1rem; font-weight: 700; font-family: 'Nunito', sans-serif; background: #4f46e5; color: #fff; border: none; border-radius: 12px; cursor: pointer; margin-right: 8px; }
+.target-btn { padding: 12px 24px; font-size: 1rem; font-weight: 700; font-family: 'Nunito', sans-serif; background: #fff; color: #4f46e5; border: 2px solid #4f46e5; border-radius: 12px; cursor: pointer; margin-top: 8px; }
+.target-btn:hover { background: #ede9fe; }
+
+/* Target sheet */
+.target-sheet { padding: 0; }
+.target-header { text-align: center; padding: 1.5rem 1rem 1rem; border-bottom: 2px solid #e0e7ff; margin-bottom: 1.25rem; }
+.target-header h2 { font-size: 1.4rem; font-weight: 800; color: #1a1a2e; margin-bottom: 0.25rem; }
+.target-header p { font-size: 0.9rem; color: #888; }
+.legend { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.leg-item { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; color: #555; }
+.leg-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
+.skill-row { display: flex; align-items: stretch; gap: 12px; margin-bottom: 12px; }
+.skill-icon-col { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 72px; flex-shrink: 0; background: #f8f9ff; border-radius: 14px; padding: 10px 6px; border: 2px solid #e0e7ff; }
+.skill-big-icon { font-size: 2rem; line-height: 1; }
+.skill-icon-label { font-size: 0.7rem; font-weight: 700; color: #666; text-align: center; margin-top: 4px; line-height: 1.2; }
+.skill-detail { flex: 1; background: #fff; border-radius: 14px; padding: 12px 14px; border: 2px solid #e0e7ff; }
+.skill-name { font-size: 1rem; font-weight: 800; color: #1a1a2e; margin-bottom: 6px; }
+.dot-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+.q-dot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 800; color: #fff; flex-shrink: 0; cursor: default; position: relative; }
+.q-dot.got { background: #10b981; }
+.q-dot.missed { background: #ef4444; }
+.q-dot.skipped { background: #d1d5db; }
+.skill-bar-wrap { background: #f3f4f6; border-radius: 99px; height: 10px; margin-bottom: 6px; overflow: hidden; }
+.skill-bar { height: 100%; border-radius: 99px; transition: width 0.6s; }
+.skill-bar.great { background: #10b981; }
+.skill-bar.ok { background: #f59e0b; }
+.skill-bar.needs { background: #ef4444; }
+.skill-score-text { font-size: 0.82rem; font-weight: 700; }
+.skill-score-text.great { color: #059669; }
+.skill-score-text.ok { color: #d97706; }
+.skill-score-text.needs { color: #dc2626; }
+.status-pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; margin-left: 8px; }
+.status-pill.great { background: #d1fae5; color: #065f46; }
+.status-pill.ok { background: #fef3c7; color: #92400e; }
+.status-pill.needs { background: #fee2e2; color: #7f1d1d; }
+.target-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 1rem; border-top: 2px solid #e0e7ff; margin-top: 1rem; }
+.print-btn { padding: 11px 28px; font-size: 0.95rem; font-weight: 700; font-family: 'Nunito', sans-serif; background: #1a1a2e; color: #fff; border: none; border-radius: 12px; cursor: pointer; }
+.retry-btn { padding: 11px 28px; font-size: 0.95rem; font-weight: 700; font-family: 'Nunito', sans-serif; background: #4f46e5; color: #fff; border: none; border-radius: 12px; cursor: pointer; }
+.summary-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.25rem; }
+.sum-box { background: #f8f9ff; border-radius: 12px; padding: 10px 8px; text-align: center; border: 2px solid #e0e7ff; }
+.sum-num { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.sum-num.green { color: #10b981; }
+.sum-num.red { color: #ef4444; }
+.sum-num.blue { color: #4f46e5; }
+.sum-label { font-size: 0.75rem; color: #888; font-weight: 700; margin-top: 2px; }
+@media print {
+  body { background: white; padding: 0; }
+  .target-actions { display: none; }
+  .card { box-shadow: none; border: 1px solid #ddd; }
+}
+
+/* Start screen */
+.start-card { background: #fff; border-radius: 16px; padding: 2.5rem 2rem; box-shadow: 0 4px 20px rgba(79,70,229,0.08); text-align: center; }
+.big-emoji { font-size: 3.5rem; margin-bottom: 1rem; }
+.start-card h2 { font-size: 1.4rem; font-weight: 800; color: #1a1a2e; margin-bottom: 0.75rem; }
+.start-card p { color: #555; font-size: 1rem; line-height: 1.6; margin-bottom: 1.25rem; }
+.start-btn { padding: 13px 48px; font-size: 1.1rem; font-weight: 800; font-family: 'Nunito', sans-serif; background: #4f46e5; color: #fff; border: none; border-radius: 12px; cursor: pointer; }
+.info-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.chip { background: #ede9fe; color: #4f46e5; font-size: 0.82rem; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
+</style>
+</head>
+<body>
+<div class="container" id="app">
+  <div id="startScreen">
+    <h1>📐 Maths Quiz</h1>
+    <p class="subtitle">Entry 2 Functional Skills</p>
+    <div class="start-card">
+      <div class="big-emoji">🧮</div>
+      <h2>Ready to practise?</h2>
+      <p>Questions from 9 real past papers.<br>Read the question carefully. Type your answer. Check if you are correct!</p>
+      <div class="info-chips">
+        <span class="chip">➕ Addition</span>
+        <span class="chip">➖ Subtraction</span>
+        <span class="chip">✖️ Multiplication</span>
+        <span class="chip">➗ Division</span>
+        <span class="chip">🌡️ Temperature</span>
+      </div>
+      <button class="start-btn" onclick="startQuiz()">Start Quiz ▶</button>
+    </div>
+  </div>
+  <div id="quizScreen" style="display:none;"></div>
+</div>
+
+<script>
+const visuals = {
+
+  shirts: `<svg width="300" height="115" viewBox="0 0 300 115" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+    ${[0,1,2].map(i=>`
+    <g transform="translate(${10+i*96},5)">
+      <polygon points="10,15 0,32 16,37 16,90 70,90 70,37 84,32 74,15 56,10 50,26 30,26 24,10" fill="#93c5fd" stroke="#2563eb" stroke-width="1.5"/>
+      <line x1="30" y1="26" x2="50" y2="26" stroke="#60a5fa" stroke-width="1.2"/>
+      <text x="43" y="108" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e40af">£9</text>
+    </g>`).join('')}
+  </svg>`,
+
+  snacks: `<svg width="340" height="120" viewBox="0 0 340 120" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+    <rect x="10" y="10" width="90" height="100" fill="white" stroke="#222" stroke-width="1.5"/>
+    <text x="55" y="72" text-anchor="middle" font-size="11" fill="#222">Large snack</text>
+    <text x="55" y="87" text-anchor="middle" font-size="11" fill="#222">98 grams</text>
+    <rect x="130" y="30" width="80" height="80" fill="white" stroke="#222" stroke-width="1.5"/>
+    <text x="170" y="72" text-anchor="middle" font-size="11" fill="#222">Small snack</text>
+    <text x="170" y="87" text-anchor="middle" font-size="11" fill="#222">46 grams</text>
+    <rect x="225" y="30" width="80" height="80" fill="white" stroke="#222" stroke-width="1.5"/>
+    <text x="265" y="72" text-anchor="middle" font-size="11" fill="#222">Small snack</text>
+    <text x="265" y="87" text-anchor="middle" font-size="11" fill="#222">46 grams</text>
+  </svg>`,
+
+  banana_cereal: `<svg width="300" height="130" viewBox="0 0 300 130" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+    <g transform="translate(30,10)">
+      <path d="M10,60 Q20,10 70,20 Q90,25 85,45 Q80,65 40,70 Q15,72 10,60Z" fill="#f5e642" stroke="#c8a800" stroke-width="1.5"/>
+      <path d="M10,60 Q30,55 70,50 Q82,48 85,45" fill="none" stroke="#c8a800" stroke-width="1"/>
+      <path d="M70,20 Q75,18 78,22" fill="none" stroke="#888" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <rect x="47" y="96" width="60" height="22" rx="3" fill="white" stroke="#555" stroke-width="1.2"/>
+    <text x="77" y="112" text-anchor="middle" font-size="13" fill="#222">27p</text>
+    <g transform="translate(165,15)">
+      <rect x="0" y="5" width="75" height="55" rx="4" fill="white" stroke="#555" stroke-width="1.5"/>
+      <rect x="5" y="10" width="65" height="45" rx="2" fill="white" stroke="#888" stroke-width="1"/>
+      <path d="M5,10 L8,13 L11,10 L14,13 L17,10 L20,13 L23,10 L26,13 L29,10 L32,13 L35,10 L38,13 L41,10 L44,13 L47,10 L50,13 L53,10 L56,13 L59,10 L62,13 L65,10 L68,13 L70,10" fill="none" stroke="#555" stroke-width="1"/>
+      <line x1="5" y1="55" x2="70" y2="55" stroke="#555" stroke-width="1"/>
+      <line x1="15" y1="25" x2="60" y2="25" stroke="#aaa" stroke-width="1.2"/>
+      <line x1="15" y1="33" x2="60" y2="33" stroke="#aaa" stroke-width="1.2"/>
+      <line x1="15" y1="41" x2="60" y2="41" stroke="#aaa" stroke-width="1.2"/>
+    </g>
+    <rect x="172" y="96" width="60" height="22" rx="3" fill="white" stroke="#555" stroke-width="1.2"/>
+    <text x="202" y="112" text-anchor="middle" font-size="13" fill="#222">55p</text>
+  </svg>`,
+
+  temp_box: (t) => `<svg width="220" height="90" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+    <rect x="20" y="8" width="180" height="74" rx="14" fill="white" stroke="#bbb" stroke-width="1.5"/>
+    <text x="110" y="64" text-anchor="middle" font-size="52" font-weight="bold" fill="#222">${t}°C</text>
+  </svg>`,
+
+  temp_oval: (t) => `<svg width="220" height="90" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+    <ellipse cx="110" cy="45" rx="95" ry="38" fill="#e8e8e8" stroke="#aaa" stroke-width="1.5"/>
+    <text x="110" y="57" text-anchor="middle" font-size="44" font-weight="bold" fill="#222">${t}°C</text>
+  </svg>`,
+
+  bottle: `<svg width="140" height="210" viewBox="0 0 140 210" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+    <rect x="48" y="5" width="44" height="20" rx="4" fill="#333"/>
+    <rect x="28" y="23" width="84" height="175" fill="white" stroke="#333" stroke-width="2"/>
+    ${[1,2,3,4,5,6,7,8,9].map(i=>`<line x1="28" y1="${23+i*17.5}" x2="112" y2="${23+i*17.5}" stroke="#ccc" stroke-width="1"/>`).join('')}
+    <rect x="29" y="${23+9*17.5}" width="82" height="17" fill="#bbb"/>
+    <rect x="28" y="23" width="84" height="175" fill="none" stroke="#333" stroke-width="2"/>
+  </svg>`,
+
+  seats: `<svg width="360" height="195" viewBox="0 0 360 195" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+    <text x="180" y="16" text-anchor="middle" font-size="13" font-weight="bold" fill="#222">WAITING AREA</text>
+    ${[0,1,2,3,4].map(i=>{
+      const x=12+i*66, fill=i===4?'#888':'white';
+      return `<rect x="${x}" y="22" width="54" height="44" rx="10" fill="${fill}" stroke="#444" stroke-width="1.5"/>
+        <rect x="${x+4}" y="62" width="46" height="11" rx="3" fill="${fill}" stroke="#444" stroke-width="1.5"/>
+        <rect x="${x+9}" y="72" width="8" height="17" fill="#444"/>
+        <rect x="${x+37}" y="72" width="8" height="17" fill="#444"/>`;
+    }).join('')}
+    <line x1="8" y1="91" x2="352" y2="91" stroke="#444" stroke-width="2"/>
+    ${[0,1,2,3,4].map(i=>{
+      const x=12+i*66;
+      return `<rect x="${x}" y="103" width="54" height="44" rx="10" fill="white" stroke="#444" stroke-width="1.5"/>
+        <rect x="${x+4}" y="143" width="46" height="11" rx="3" fill="white" stroke="#444" stroke-width="1.5"/>
+        <rect x="${x+9}" y="153" width="8" height="17" fill="#444"/>
+        <rect x="${x+37}" y="153" width="8" height="17" fill="#444"/>`;
+    }).join('')}
+    <line x1="8" y1="172" x2="352" y2="172" stroke="#444" stroke-width="2"/>
+  </svg>`,
+
+  shop_boxes: `<svg width="310" height="120" viewBox="0 0 310 120" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+    <rect x="15" y="10" width="120" height="100" rx="14" fill="white" stroke="#444" stroke-width="1.5"/>
+    <text x="75" y="48" text-anchor="middle" font-size="13" font-weight="bold" fill="#222">Toddler Toys</text>
+    <text x="75" y="82" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">£72</text>
+    <rect x="175" y="10" width="120" height="100" rx="14" fill="white" stroke="#444" stroke-width="1.5"/>
+    <text x="235" y="48" text-anchor="middle" font-size="13" font-weight="bold" fill="#222">Infant Play</text>
+    <text x="235" y="82" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">£56</text>
+  </svg>`,
+
+  warm_up: `<svg width="310" height="90" viewBox="0 0 310 90" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+    <rect x="10" y="8" width="290" height="74" rx="8" fill="white" stroke="#555" stroke-width="1.5"/>
+    <text x="155" y="32" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">Warm up</text>
+    <line x1="30" y1="40" x2="280" y2="40" stroke="#ddd" stroke-width="1"/>
+    <text x="155" y="58" text-anchor="middle" font-size="13" fill="#444">15 minutes for the voice</text>
+    <text x="155" y="76" text-anchor="middle" font-size="13" fill="#444">25 minutes for the body</text>
+  </svg>`,
+
+  wallpaper_roll: `<svg width="280" height="130" viewBox="0 0 280 130" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+    <ellipse cx="68" cy="50" rx="14" ry="42" fill="#c0c0c0" stroke="#777" stroke-width="1.5"/>
+    <rect x="54" y="8" width="28" height="84" fill="#c8c8c8" stroke="#777" stroke-width="1.5"/>
+    <ellipse cx="68" cy="8" rx="14" ry="8" fill="#ddd" stroke="#777" stroke-width="1.5"/>
+    <ellipse cx="68" cy="92" rx="14" ry="8" fill="#aaa" stroke="#777" stroke-width="1.5"/>
+    <polygon points="82,50 220,35 220,90 82,92" fill="#d8d8d8" stroke="#999" stroke-width="1.2"/>
+    <rect x="90" y="100" width="90" height="24" rx="4" fill="white" stroke="#555" stroke-width="1.2"/>
+    <text x="135" y="117" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">£12 each</text>
+  </svg>`,
+
+  tiles_pack: `<svg width="170" height="120" viewBox="0 0 170 120" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+    <rect x="30" y="35" width="80" height="75" fill="white" stroke="#444" stroke-width="1.5"/>
+    <polygon points="30,35 55,12 135,12 110,35" fill="#ddd" stroke="#444" stroke-width="1.5"/>
+    <polygon points="110,35 135,12 135,87 110,110" fill="#ccc" stroke="#444" stroke-width="1.5"/>
+    ${[1,2,3,4].map(i=>`<line x1="30" y1="${35+i*15}" x2="110" y2="${35+i*15}" stroke="#999" stroke-width="1"/>`).join('')}
+    <text x="70" y="112" text-anchor="middle" font-size="11" fill="#222">Pack of 9 tiles</text>
+  </svg>`
+};
+
+// Questions: sentences array = one per line. question = bold line. 
+// type: input | yesno | frac | remainder
+const questions = [
+  {
+    paper:"Set 1", marks:2, topic:"✖️ Multiplication",
+    sentences:["Petra and Jonah are going on holiday to Poole.","Petra buys <mark>3</mark> new shirts for her holiday.","Each shirt costs <mark>£9</mark>."],
+    question:"How much does Petra pay in total?",
+    type:"input", unit:"£", answer:27,
+    hint:"3 × £9 = ?",
+    working:"3 × 9 = <strong>£27</strong>",
+    vis:"shirts"
+  },
+  {
+    paper:"Set 1", marks:2, topic:"➕ Addition",
+    sentences:["Petra and Jonah are going to Poole by train.","Home to the train station: <mark>12 minutes</mark>.","Train to Poole: <mark>47 minutes</mark>.","Jonah says it will take less than 60 minutes in total."],
+    question:"Is Jonah correct?",
+    type:"yesno", answer:"Yes",
+    hint:"12 + 47 = ?  Is that less than 60?",
+    working:"12 + 47 = 59 minutes. Yes, 59 is less than 60. Jonah is <strong>correct</strong>.",
+    vis:null
+  },
+  {
+    paper:"Set 1", marks:1, topic:"✖️ Multiplication",
+    sentences:["Petra works out how many seats there are on the train."],
+    question:"Complete the calculation:  12 × 6 = ?",
+    type:"input", unit:"", answer:72,
+    hint:"12 × 6 = ?",
+    working:"12 × 6 = <strong>72</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 1", marks:2, topic:"➖ Subtraction",
+    sentences:["Jonah wants to buy snacks on the train.","He chooses between 1 large snack and 2 small snacks."],
+    question:"How much more does 1 large snack weigh than 2 small snacks?",
+    type:"input", unit:"grams", answer:6,
+    hint:"2 × 46 = 92.  Then 98 − 92 = ?",
+    working:"2 × 46 = 92 grams.  98 − 92 = <strong>6 grams</strong>",
+    vis:"snacks"
+  },
+  {
+    paper:"Set 2", marks:1, topic:"✖️ Multiplication",
+    sentences:["Magda works out the cost of her meals in a week."],
+    question:"Complete the calculation:  6 × 7 = ?",
+    type:"input", unit:"", answer:42,
+    hint:"6 × 7 = ?",
+    working:"6 × 7 = <strong>42</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 2", marks:3, topic:"➕ Addition",
+    sentences:["Magda buys a banana and a cereal bar for breakfast."],
+    question:"How much money in total does she spend on breakfast?",
+    type:"input", unit:"p", answer:82,
+    hint:"27p + 55p = ?",
+    working:"27 + 55 = <strong>82p</strong>",
+    vis:"banana_cereal"
+  },
+  {
+    paper:"Set 2", marks:3, topic:"➗ Division",
+    sentences:["Magda has a pack of <mark>35</mark> fruit drinks.","She uses <mark>3</mark> fruit drinks each day."],
+    question:"For how many whole days will the pack last?",
+    question2:"How many fruit drinks are left over?",
+    type:"remainder", unit:"whole days", unit2:"fruit drinks left over",
+    answer:11, answer2:2,
+    hint:"35 ÷ 3 = ?",
+    working:"35 ÷ 3 = <strong>11</strong> remainder <strong>2</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 4", marks:1, topic:"➕ Addition",
+    sentences:["Marius is a builder.","He works out how many bags of sand and cement he needs."],
+    question:"Complete the calculation:  42 + 19 = ?",
+    type:"input", unit:"", answer:61,
+    hint:"42 + 19 = ?",
+    working:"42 + 19 = <strong>61</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 4", marks:2, topic:"✖️ Multiplication",
+    sentences:["Marius buys <mark>12</mark> pieces of wood.","Each piece of wood costs <mark>£7</mark>."],
+    question:"What is the total cost of the pieces of wood?",
+    type:"input", unit:"£", answer:84,
+    hint:"12 × £7 = ?",
+    working:"12 × 7 = <strong>£84</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 4", marks:2, topic:"➗ Division",
+    sentences:["Marius has <mark>72</mark> nails to fix pieces of wood.","Marius uses <mark>8</mark> nails to fix each piece of wood."],
+    question:"How many pieces of wood can he fix?",
+    type:"input", unit:"pieces", answer:9,
+    hint:"72 ÷ 8 = ?",
+    working:"72 ÷ 8 = <strong>9</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 4", marks:2, topic:"🌡️ Temperature",
+    sentences:["Marius puts a new flat roof on a building.","The temperature needs to be <mark>21°C</mark> to work on the roof.","Marius looks at the temperature."],
+    question:"He says the temperature needs to be 6°C warmer. Is Marius correct?",
+    type:"yesno", answer:"No",
+    hint:"21 − 17 = ?",
+    working:"21 − 17 = 4°C.  Marius said 6°C warmer.  That is <strong>wrong → No</strong>.",
+    vis:"temp17"
+  },
+  {
+    paper:"Set 5", marks:1, topic:"➕ Addition",
+    sentences:["Rose wants to go on a cycling holiday.","She buys two pairs of cycling shorts.","The shorts cost <mark>£39</mark> and <mark>£52</mark>."],
+    question:"Complete the calculation:  39 + 52 = ?",
+    type:"input", unit:"£", answer:91,
+    hint:"39 + 52 = ?",
+    working:"39 + 52 = <strong>£91</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 5", marks:2, topic:"➖ Subtraction",
+    sentences:["Rose will cycle <mark>47 km</mark> on day one of the holiday.","She will cycle <mark>75 km</mark> on day two."],
+    question:"How much further will Rose cycle on day two than on day one?",
+    type:"input", unit:"km", answer:28,
+    hint:"75 − 47 = ?",
+    working:"75 − 47 = <strong>28 km</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 5", marks:1, topic:"✖️ Multiplication",
+    sentences:["Rose buys <mark>8</mark> wristbands.","Each wristband costs <mark>12p</mark>."],
+    question:"Complete the calculation:  8 × 12 = ?",
+    type:"input", unit:"p", answer:96,
+    hint:"8 × 12 = ?",
+    working:"8 × 12 = <strong>96p</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 5", marks:3, topic:"➗ Division",
+    sentences:["Rose buys energy bars for the holiday.","She wants to pack <mark>50</mark> of the bars in her suitcase.","The energy bars are only sold in boxes of <mark>6</mark>."],
+    question:"How many boxes does Rose buy?",
+    question2:"How many bars are left over?",
+    type:"remainder", unit:"boxes", unit2:"bars left over",
+    answer:9, answer2:2,
+    hint:"50 ÷ 6 = ?  She needs at least 50, so round up.",
+    working:"50 ÷ 6 = 8 remainder 2.  8 boxes = 48 bars — not enough.  She needs <strong>9 boxes</strong>, with <strong>4 bars</strong> extra  (9×6=54, so 54−50=4 left over).",
+    vis:null
+  },
+  {
+    paper:"Set 6", marks:1, topic:"➕ Addition",
+    sentences:["Mateo is the manager of a play centre.","He buys a play mat and a play cushion.","The play mat costs <mark>£24</mark>.","The play cushion costs <mark>£35</mark>."],
+    question:"Work out 24 + 35 = ?",
+    type:"input", unit:"£", answer:59,
+    hint:"24 + 35 = ?",
+    working:"24 + 35 = <strong>£59</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 6", marks:2, topic:"➖ Subtraction",
+    sentences:["Mateo compares the price of balls for the ball pool."],
+    question:"He says the price at Infant Play is £24 less than the price at Toddler Toys. Is Mateo correct?",
+    type:"yesno", answer:"No",
+    hint:"£72 − £56 = ?",
+    working:"72 − 56 = 16.  Mateo said £24 less.  That is <strong>wrong → No</strong>.",
+    vis:"shop_boxes"
+  },
+  {
+    paper:"Set 6", marks:1, topic:"✖️ Multiplication",
+    sentences:["The cost for parties at the play centre is <mark>£12</mark> per child.","Mateo works out the cost for a party of <mark>11</mark> children."],
+    question:"Complete the calculation:  11 × 12 = ?",
+    type:"input", unit:"£", answer:132,
+    hint:"11 × 12 = ?",
+    working:"11 × 12 = <strong>£132</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 6", marks:3, topic:"➗ Division",
+    sentences:["Mateo makes party bags for children.","Each bag needs <mark>6</mark> sweets.","Mateo has <mark>80</mark> sweets."],
+    question:"How many bags can Mateo make with 80 sweets?",
+    question2:"How many sweets are left over?",
+    type:"remainder", unit:"party bags", unit2:"sweets left over",
+    answer:13, answer2:2,
+    hint:"80 ÷ 6 = ?",
+    working:"80 ÷ 6 = <strong>13</strong> remainder <strong>2</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 7", marks:2, topic:"✖️ Multiplication",
+    sentences:["Sami organises a litter pick.","He buys <mark>7</mark> packs of hand wipes.","Each pack has <mark>12</mark> hand wipes."],
+    question:"How many hand wipes does Sami buy in total?",
+    type:"input", unit:"hand wipes", answer:84,
+    hint:"7 × 12 = ?",
+    working:"7 × 12 = <strong>84</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 7", marks:3, topic:"➗ Division",
+    sentences:["Sami has <mark>90</mark> gloves.","He shares the gloves between <mark>8</mark> people.","Each person gets the same number of gloves."],
+    question:"What is the greatest number of gloves each person can get?",
+    question2:"How many gloves are left over?",
+    type:"remainder", unit:"gloves each", unit2:"gloves left over",
+    answer:11, answer2:2,
+    hint:"90 ÷ 8 = ?",
+    working:"90 ÷ 8 = <strong>11</strong> remainder <strong>2</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 7", marks:2, topic:"🌡️ Temperature",
+    sentences:["Monday is the first day of the litter pick.","The temperature is <mark>16°C</mark> on Sunday night.","This is the temperature on Monday morning."],
+    question:"How much warmer is it on Monday morning?",
+    type:"input", unit:"°C", answer:9,
+    hint:"25 − 16 = ?",
+    working:"25 − 16 = <strong>9°C</strong>",
+    vis:"temp25"
+  },
+  {
+    paper:"Set 8", marks:2, topic:"➕ Addition",
+    sentences:["Matt is an entertainer.","He warms up before the show."],
+    question:"How much time in total does Matt warm up for before the show?",
+    type:"input", unit:"minutes", answer:40,
+    hint:"15 + 25 = ?",
+    working:"15 + 25 = <strong>40 minutes</strong>",
+    vis:"warm_up"
+  },
+  {
+    paper:"Set 8", marks:2, topic:"✖️ Multiplication",
+    sentences:["The show lasts for <mark>48</mark> minutes.","Matt needs <mark>6</mark> minutes for each song.","He thinks he can sing 9 songs in the show."],
+    question:"Is Matt correct?",
+    type:"yesno", answer:"No",
+    hint:"9 × 6 = ?  Is that more or less than 48?",
+    working:"9 × 6 = 54.  54 is more than 48.  Matt cannot fit 9 songs.  <strong>No</strong>.",
+    vis:null
+  },
+  {
+    paper:"Set 8", marks:1, topic:"Fractions",
+    sentences:["Matt drinks water from a bottle during the show.","There is some water in the bottle after the show."],
+    question:"What fraction of the bottle has water?",
+    type:"frac", answer:"1/10",
+    hint:"Count the filled sections. Count all sections.",
+    working:"The bottle has 10 sections.  1 section has water.  The fraction is <strong>1/10</strong>.",
+    vis:"bottle"
+  },
+  {
+    paper:"Set 8", marks:2, topic:"✖️ Multiplication",
+    sentences:["Matt does <mark>6</mark> shows each week.","He works for <mark>4</mark> weeks in October."],
+    question:"How many shows does Matt do in October?",
+    type:"input", unit:"shows", answer:24,
+    hint:"6 × 4 = ?",
+    working:"6 × 4 = <strong>24 shows</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 9", marks:1, topic:"➖ Subtraction",
+    sentences:["Aileen decorates a house.","She calculates the cost of paint."],
+    question:"Complete the calculation:  75 − 18 = ?",
+    type:"input", unit:"", answer:57,
+    hint:"75 − 18 = ?",
+    working:"75 − 18 = <strong>57</strong>",
+    vis:null
+  },
+  {
+    paper:"Set 9", marks:2, topic:"🌡️ Temperature",
+    sentences:["Aileen uses a hot air tool to take off paint.","The temperature must be <mark>90°C</mark>.","This is the temperature of the hot air."],
+    question:"How much hotter must the temperature be?",
+    type:"input", unit:"°C", answer:35,
+    hint:"90 − 55 = ?",
+    working:"90 − 55 = <strong>35°C</strong>",
+    vis:"temp55"
+  },
+  {
+    paper:"Set 9", marks:2, topic:"✖️ Multiplication",
+    sentences:["Aileen buys <mark>7</mark> rolls of wallpaper."],
+    question:"How much does Aileen pay in total for the wallpaper?",
+    type:"input", unit:"£", answer:84,
+    hint:"7 × £12 = ?",
+    working:"7 × 12 = <strong>£84</strong>",
+    vis:"wallpaper_roll"
+  },
+  {
+    paper:"Set 9", marks:2, topic:"➗ Division",
+    sentences:["Aileen buys <mark>72</mark> tiles.","Tiles are sold in packs.","Each pack has <mark>9</mark> tiles."],
+    question:"How many packs of tiles does Aileen buy?",
+    type:"input", unit:"packs", answer:8,
+    hint:"72 ÷ 9 = ?",
+    working:"72 ÷ 9 = <strong>8 packs</strong>",
+    vis:"tiles_pack"
+  },
+  {
+    paper:"2023-24 Set 1", marks:2, topic:"✖️ Multiplication",
+    sentences:["Andy works at an airport.","He works <mark>8</mark> hours each day.","He works <mark>5</mark> days each week."],
+    question:"How many hours does Andy work each week in total?",
+    type:"input", unit:"hours", answer:40,
+    hint:"8 × 5 = ?",
+    working:"8 × 5 = <strong>40 hours</strong>",
+    vis:null
+  },
+  {
+    paper:"2023-24 Set 1", marks:2, topic:"➕ Addition",
+    sentences:["Andy takes a bus and a train to get to work.","The bus takes <mark>27</mark> minutes.","The train takes <mark>16</mark> minutes."],
+    question:"How many minutes do the bus and the train take in total?",
+    type:"input", unit:"minutes", answer:43,
+    hint:"27 + 16 = ?",
+    working:"27 + 16 = <strong>43 minutes</strong>",
+    vis:null
+  },
+  {
+    paper:"2023-24 Set 1", marks:1, topic:"Fractions",
+    sentences:["There are seats in the waiting area at the airport.","The shaded seat is empty."],
+    question:"What fraction of the seats is empty?",
+    type:"frac", answer:"1/10",
+    hint:"Count the shaded seats. Count all seats.",
+    working:"There are 10 seats in total.  1 seat is empty.  The fraction is <strong>1/10</strong>.",
+    vis:"seats"
+  },
+  {
+    paper:"2023-24 Set 1", marks:2, topic:"➖ Subtraction",
+    sentences:["Andy sees two security lanes at the airport.","There are <mark>58</mark> people in lane A.","There are <mark>19</mark> people in lane B.","Andy thinks there are 37 more people in lane A than in lane B."],
+    question:"Is Andy correct?",
+    type:"yesno", answer:"No",
+    hint:"58 − 19 = ?",
+    working:"58 − 19 = 39.  Andy said 37 more.  That is <strong>wrong → No</strong>.",
+    vis:null
+  }
+];
+
+let order=[],cur=0,score=0,answered=false,results=[];
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function getVis(key){
+  if(!key) return '';
+  if(key==='temp17') return visuals.temp_box('17');
+  if(key==='temp21') return visuals.temp_box('21');
+  if(key==='temp25') return visuals.temp_box('25');
+  if(key==='temp55') return visuals.temp_oval('55');
+  if(visuals[key]) return visuals[key];
+  return '';
+}
+
+// skill categories for target sheet
+const skillDefs = [
+  { key:'add',      label:'Addition',         icon:'➕', words:['Addition'] },
+  { key:'sub',      label:'Subtraction',       icon:'➖', words:['Subtraction'] },
+  { key:'mul',      label:'Multiplication',    icon:'✖️', words:['Multiplication'] },
+  { key:'div',      label:'Division',          icon:'➗', words:['Division'] },
+  { key:'temp',     label:'Temperature',       icon:'🌡️', words:['Temperature'] },
+  { key:'frac',     label:'Fractions',         icon:'½',  words:['Fraction','Fractions'] },
+];
+
+function getSkillKey(topic){
+  for(const s of skillDefs){
+    for(const w of s.words){
+      if(topic.includes(w)) return s.key;
+    }
+  }
+  return 'other';
+}
+
+function startQuiz(){
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('quizScreen').style.display='block';
+  order=shuffle(questions);cur=0;score=0;results=[];renderQ();
+}
+
+function renderQ(){
+  answered=false;
+  const qs=document.getElementById('quizScreen');
+  if(cur>=order.length){showScore(qs);return;}
+  const q=order[cur];
+  const pct=Math.round((cur/order.length)*100);
+  const vizHTML=q.vis?`<div class="visual-area">${getVis(q.vis)}</div>`:'';
+  const sentHTML=(q.sentences||[]).map(s=>`<p class="exam-text">${s}</p>`).join('');
+
+  let ansHTML='';
+  if(q.type==='input'){
+    ansHTML=`<div class="answer-section">
+      <div class="input-row"><input class="ans-input" type="number" id="ansInp" placeholder="?"/><span class="unit">${q.unit}</span></div>
+      <button class="check-btn" id="checkBtn" onclick="checkInput()">✓ Check my answer</button>
+    </div>`;
+  } else if(q.type==='yesno'){
+    ansHTML=`<div class="answer-section">
+      <div class="yn-row"><button class="yn-btn" id="btnYes" onclick="checkYN('Yes')">✅ Yes</button><button class="yn-btn" id="btnNo" onclick="checkYN('No')">❌ No</button></div>
+    </div>`;
+  } else if(q.type==='frac'){
+    ansHTML=`<div class="answer-section">
+      <p style="font-size:0.9rem;color:#666;margin-bottom:6px;">Write as:  number / number  (example: 1/4)</p>
+      <div class="input-row"><input class="ans-input" type="text" id="ansInp" placeholder="?/?" style="width:140px;font-size:1.2rem;"/></div>
+      <button class="check-btn" id="checkBtn" onclick="checkFrac()">✓ Check my answer</button>
+    </div>`;
+  } else if(q.type==='remainder'){
+    ansHTML=`<div class="answer-section">
+      <div class="remainder-grid">
+        <div class="rem-box"><span class="rem-label">${q.question}</span><div class="input-row" style="margin-bottom:0"><input class="ans-input" type="number" id="ansInp" placeholder="?"/><span class="unit">${q.unit}</span></div></div>
+        <div class="rem-box"><span class="rem-label">${q.question2}</span><div class="input-row" style="margin-bottom:0"><input class="ans-input" type="number" id="ansInp2" placeholder="?"/><span class="unit">${q.unit2}</span></div></div>
+      </div>
+      <button class="check-btn" id="checkBtn" onclick="checkRemainder()">✓ Check my answer</button>
+    </div>`;
+  }
+
+  qs.innerHTML=`
+    <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="q-meta"><span>Question ${cur+1} of ${order.length}</span><span>${q.paper} · ${q.marks} mark${q.marks>1?'s':''}</span></div>
+    <div class="card">
+      <span class="topic-badge">${q.topic}</span>
+      ${sentHTML}
+      ${vizHTML}
+      ${q.type!=='remainder'?`<p class="exam-question">${q.question}</p>`:''}
+      ${ansHTML}
+      <div id="fb"></div>
+    </div>
+    <div id="nxt"></div>`;
+  setTimeout(()=>{const inp=document.getElementById('ansInp');if(inp&&(q.type==='input'||q.type==='frac'||q.type==='remainder')){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter'){if(q.type==='frac')checkFrac();else if(q.type==='remainder')checkRemainder();else checkInput();}});}},50);
+}
+
+function checkInput(){
+  if(answered)return;
+  const inp=document.getElementById('ansInp');
+  if(!inp||inp.value==='')return;
+  answered=true;inp.disabled=true;document.getElementById('checkBtn').disabled=true;
+  showFB(parseFloat(inp.value)==order[cur].answer,order[cur]);
+}
+
+function checkFrac(){
+  if(answered)return;
+  const inp=document.getElementById('ansInp');
+  if(!inp||inp.value==='')return;
+  answered=true;inp.disabled=true;document.getElementById('checkBtn').disabled=true;
+  showFB(inp.value.trim().replace(/\s/g,'')==='1/10',order[cur]);
+}
+
+function checkRemainder(){
+  if(answered)return;
+  const inp=document.getElementById('ansInp');
+  const inp2=document.getElementById('ansInp2');
+  if(!inp||!inp2||inp.value===''||inp2.value==='')return;
+  answered=true;inp.disabled=true;inp2.disabled=true;document.getElementById('checkBtn').disabled=true;
+  const q=order[cur];
+  const ok=parseFloat(inp.value)==q.answer && parseFloat(inp2.value)==q.answer2;
+  showFB(ok,q);
+}
+
+function checkYN(choice){
+  if(answered)return;
+  answered=true;
+  const q=order[cur];
+  const ok=choice===q.answer;
+  const yb=document.getElementById('btnYes');
+  const nb=document.getElementById('btnNo');
+  yb.onclick=null;nb.onclick=null;
+  if(ok){(choice==='Yes'?yb:nb).className='yn-btn correct';}
+  else{(choice==='Yes'?yb:nb).className='yn-btn wrong';(q.answer==='Yes'?yb:nb).className='yn-btn correct';}
+  showFB(ok,q);
+}
+
+function showFB(ok,q){
+  if(ok)score++;
+  results.push({q, ok, skillKey: getSkillKey(q.topic)});
+  document.getElementById('fb').innerHTML=ok
+    ?`<div class="feedback correct"><strong>✓ Correct!</strong><br>${q.working}</div>`
+    :`<div class="feedback wrong"><strong>✗ Not quite.</strong>  Hint: ${q.hint}<br><strong>Working:</strong> ${q.working}</div>`;
+  document.getElementById('nxt').innerHTML=`<button class="next-btn" onclick="nextQ()">${cur+1<order.length?'Next question →':'See my results →'}</button>`;
+}
+
+function nextQ(){cur++;renderQ();}
+
+function showScore(qs){
+  const pct=Math.round((score/order.length)*100);
+  const emoji=pct>=80?'🌟':pct>=60?'👍':'📚';
+  const msg=pct>=80?'Excellent work! Well done!':pct>=60?'Good job! Keep going!':'Keep practising! You can do it!';
+  qs.innerHTML=`<div class="card score-card">
+    <div class="score-emoji">${emoji}</div>
+    <div class="score-num">${score}/${order.length}</div>
+    <div class="score-lbl">${pct}% correct</div>
+    <div class="score-msg">${msg}</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="target-btn" onclick="showTarget()">📊 See my target sheet</button>
+      <button class="restart-btn" onclick="startQuiz()">↺ Try again</button>
+    </div>
+  </div>`;
+}
+
+function showTarget(){
+  const qs=document.getElementById('quizScreen');
+
+  // build skill data
+  const skillMap={};
+  for(const s of skillDefs) skillMap[s.key]={...s, qs:[]};
+  for(const r of results){
+    const k=r.skillKey;
+    if(!skillMap[k]) skillMap[k]={key:k,label:'Other',icon:'🔢',qs:[]};
+    skillMap[k].qs.push(r);
+  }
+
+  const got=results.filter(r=>r.ok).length;
+  const missed=results.filter(r=>!r.ok).length;
+  const total=results.length;
+
+  // skill rows HTML
+  let skillsHTML='';
+  for(const s of skillDefs){
+    const d=skillMap[s.key];
+    if(!d||d.qs.length===0) continue;
+    const n=d.qs.length;
+    const g=d.qs.filter(r=>r.ok).length;
+    const pct=Math.round((g/n)*100);
+    const tier=pct>=75?'great':pct>=40?'ok':'needs';
+    const tierLabel=pct>=75?'Good ✓':pct>=40?'Nearly there':'Needs practice';
+    const barW=pct+'%';
+
+    const dots=d.qs.map((r,i)=>{
+      const cls=r.ok?'got':'missed';
+      return `<div class="q-dot ${cls}" title="${r.q.paper}">${r.ok?'✓':'✗'}</div>`;
+    }).join('');
+
+    // what to practise text
+    let practise='';
+    if(tier==='needs') practise=`<div style="margin-top:6px;padding:6px 8px;background:#fff7ed;border-radius:8px;border:1.5px solid #fed7aa;font-size:0.82rem;color:#92400e;font-weight:700;">👉 Practise ${s.label} questions</div>`;
+    else if(tier==='ok') practise=`<div style="margin-top:6px;padding:6px 8px;background:#fefce8;border-radius:8px;border:1.5px solid #fde68a;font-size:0.82rem;color:#78350f;font-weight:700;">👉 Try a few more ${s.label} questions</div>`;
+
+    skillsHTML+=`
+    <div class="skill-row">
+      <div class="skill-icon-col">
+        <div class="skill-big-icon">${s.icon}</div>
+        <div class="skill-icon-label">${s.label}</div>
+      </div>
+      <div class="skill-detail">
+        <div style="display:flex;align-items:center;margin-bottom:6px;">
+          <span class="skill-name">${s.label}</span>
+          <span class="status-pill ${tier}">${tierLabel}</span>
+        </div>
+        <div class="dot-row">${dots}</div>
+        <div class="skill-bar-wrap"><div class="skill-bar ${tier}" style="width:${barW}"></div></div>
+        <div class="skill-score-text ${tier}">${g} out of ${n} correct (${pct}%)</div>
+        ${practise}
+      </div>
+    </div>`;
+  }
+
+  qs.innerHTML=`<div class="card target-sheet">
+    <div class="target-header">
+      <h2>📋 My Target Sheet</h2>
+      <p>Entry 2 Maths — Question results by topic</p>
+    </div>
+
+    <div class="summary-strip">
+      <div class="sum-box"><div class="sum-num green">${got}</div><div class="sum-label">✓ Correct</div></div>
+      <div class="sum-box"><div class="sum-num red">${missed}</div><div class="sum-label">✗ To learn</div></div>
+      <div class="sum-box"><div class="sum-num blue">${total}</div><div class="sum-label">Total</div></div>
+    </div>
+
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#10b981"></div> Correct</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#ef4444"></div> Wrong</div>
+      <div class="leg-item" style="margin-left:8px;font-size:0.82rem;color:#888;">Each circle = 1 question</div>
+    </div>
+
+    ${skillsHTML}
+
+    <div class="target-actions">
+      <button class="print-btn" onclick="window.print()">🖨️ Print target sheet</button>
+      <button class="retry-btn" onclick="startQuiz()">↺ Try again</button>
+    </div>
+  </div>`;
+}
+</script>
+</body>
+</html>
